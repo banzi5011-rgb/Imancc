@@ -23,12 +23,14 @@ jobs:
           gradle-version: '8.11.1'
 
       - name: Extract project ZIP
+        run: unzip WordHelperAndroid-cloud-build.zip -d extracted
+
+      - name: Fix Tesseract API
         run: |
-          unzip WordHelperAndroid-cloud-build.zip -d extracted
+          sed -i 's/api\.end();/api.recycle();/' extracted/WordHelperAndroid/app/src/main/java/com/example/wordhelper/OverlayService.java
 
       - name: Build APK
-        run: |
-          gradle --no-daemon -p extracted/WordHelperAndroid assembleDebug
+        run: gradle --no-daemon -p extracted/WordHelperAndroid assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
